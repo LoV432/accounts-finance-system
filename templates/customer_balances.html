@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Customer Balance Report{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="toolbar no-print">
+    <span>Amount each customer owes the company.</span>
+    <span class="spacer"></span>
+    <button class="btn-light" onclick="exportTableToCsv('#report-table', 'customer-balances')">Export CSV</button>
+    <button class="btn-light" onclick="window.print()">Print / PDF</button>
+  </div>
+  <p class="print-only">Report date: <span class="report-date"></span></p>
+  <table id="report-table">
+    <thead><tr>
+      <th>Customer</th><th>Phone</th><th class="num">Invoices</th>
+      <th class="num">Total Invoiced</th><th class="num">Received</th>
+      <th class="num">Balance Due</th><th class="num">Overdue</th>
+    </tr></thead>
+    <tbody id="rows"></tbody>
+    <tfoot><tr>
+      <td colspan="3">Grand Total</td>
+      <td class="num" id="t-total"></td><td class="num" id="t-paid"></td>
+      <td class="num" id="t-balance"></td><td class="num" id="t-overdue"></td>
+    </tr></tfoot>
+  </table>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+$(".report-date").text(today());
+
+$.getJSON("/api/reports/customer-balances", function (report) {
+  fillTable($("#rows"), report.rows, (r) => `
+    <tr>
+      <td>${esc(r.name)}</td>
+      <td>${esc(r.phone)}</td>
+      <td class="num">${r.documents}</td>
+      <td class="num">${money(r.total)}</td>
+      <td class="num">${money(r.paid)}</td>
+      <td class="num"><b>${money(r.balance)}</b></td>
+      <td class="num ${r.overdue ? "text-red" : ""}">${money(r.overdue)}</td>
+    </tr>`, "No customers yet.");
+  $("#t-total").text(money(report.totals.total));
+  $("#t-paid").text(money(report.totals.paid));
+  $("#t-balance").text(money(report.totals.balance));
+  $("#t-overdue").text(money(report.totals.overdue));
+});
+</script>
+{% endblock %}

@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Customer Invoices{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h2>Create Customer Invoice</h2>
+  <form id="invoice-form">
+    <div class="message"></div>
+    <div class="form-grid">
+      <div><label>Customer *</label><select name="customer_id" id="customer-select" required></select></div>
+      <div><label>Invoice Date *</label><input name="invoice_date" id="invoice-date" type="date" required></div>
+      <div>
+        <label>Due Date *</label><input name="due_date" id="due-date" type="date" required>
+        <div class="hint">Defaults to 30 days after the invoice date.</div>
+      </div>
+      <div><label>Amount (Rs) *</label><input name="amount" type="number" min="0.01" step="0.01" required></div>
+      <div class="wide"><label>Description *</label><input name="description" maxlength="200" required placeholder="e.g. Office furniture supply"></div>
+    </div>
+    <div class="form-actions"><button type="submit">Create Invoice</button></div>
+  </form>
+</div>
+
+<div class="card">
+  <div class="toolbar">
+    <h2>All Invoices</h2>
+    <span class="spacer"></span>
+    <button class="btn-light" onclick="exportTableToCsv('#invoice-table', 'customer-invoices')">Export CSV</button>
+  </div>
+  <table id="invoice-table">
+    <thead><tr>
+      <th>Invoice #</th><th>Customer</th><th>Date</th><th>Due Date</th><th>Description</th>
+      <th class="num">Amount</th><th class="num">Received</th><th class="num">Balance</th><th>Status</th><th class="no-print"></th>
+    </tr></thead>
+    <tbody id="invoice-rows"></tbody>
+  </table>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function loadCustomers() {
+  $.getJSON("/api/customers", function (customers) {
+    const $select = $("#customer-select").empty().append('<option value="">-- Select customer --</option>');
+    customers.forEach((c) => $select.append($("<option>").val(c.id).text(c.name)));
+  });
+}
+
+function loadInvoices() {
+  $.getJSON("/api/invoices", function (invoices) {
+    fillTable($("#invoice-rows"), invoices, (i) => `
+      <tr>
+        <td>${i.invoice_no}</td>
+        <td>${esc(i.customer_name)}</td>
+        <td>${i.invoice_date}</td>
+        <td>${i.due_date}</td>
+        <td>${esc(i.description)}</td>
+        <td class="num">${money(i.amount)}</td>
+        <td class="num">${money(i.paid)}</td>
+        <td class="num">${money(i.balance)}</td>
+        <td>${statusBadge(i.status)}</td>
+        <td class="no-print">${i.balance > 0 ? `<a class="btn btn-small" href="/payments-received?invoice=${i.id}">Receive</a>` : ""}</td>
+      </tr>`, "No invoices yet.");
+  });
+}
+
+function resetDates() {
+  $("#invoice-date").val(today());
+  $("#due-date").val(addDays(new Date(), 30));
+}
+
+// Keep due date 30 days after the invoice date when the invoice date changes.
+$("#invoice-date").on("change", function () {
+  if (this.value) $("#due-date").val(addDays(this.value + "T00:00", 30));
+});
+
+setupForm($("#invoice-form"), "/api/invoices", function (invoice, $msg) {
+  showMessage($msg, `Invoice ${invoice.invoice_no} created for ${invoice.customer_name}.`, "success");
+  $("#invoice-form")[0].reset();
+  resetDates();
+  loadInvoices();
+});
+
+resetDates();
+loadCustomers();
+loadInvoices();
+</script>
+{% endblock %}

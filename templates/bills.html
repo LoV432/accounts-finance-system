@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Supplier Bills{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h2>Create Supplier Bill</h2>
+  <form id="bill-form">
+    <div class="message"></div>
+    <div class="form-grid">
+      <div><label>Supplier *</label><select name="supplier_id" id="supplier-select" required></select></div>
+      <div>
+        <label>Supplier's Bill / Invoice No.</label>
+        <input name="supplier_ref" maxlength="50" placeholder="As printed on their bill">
+      </div>
+      <div><label>Bill Date *</label><input name="bill_date" id="bill-date" type="date" required></div>
+      <div>
+        <label>Due Date *</label><input name="due_date" id="due-date" type="date" required>
+        <div class="hint">Defaults to 30 days after the bill date.</div>
+      </div>
+      <div><label>Amount (Rs) *</label><input name="amount" type="number" min="0.01" step="0.01" required></div>
+      <div class="wide"><label>Description *</label><input name="description" maxlength="200" required placeholder="e.g. Office rent - December"></div>
+    </div>
+    <div class="form-actions"><button type="submit">Create Bill</button></div>
+  </form>
+</div>
+
+<div class="card">
+  <div class="toolbar">
+    <h2>All Bills</h2>
+    <span class="spacer"></span>
+    <button class="btn-light" onclick="exportTableToCsv('#bill-table', 'supplier-bills')">Export CSV</button>
+  </div>
+  <table id="bill-table">
+    <thead><tr>
+      <th>Bill #</th><th>Supplier</th><th>Supplier Ref</th><th>Date</th><th>Due Date</th><th>Description</th>
+      <th class="num">Amount</th><th class="num">Paid</th><th class="num">Balance</th><th>Status</th><th class="no-print"></th>
+    </tr></thead>
+    <tbody id="bill-rows"></tbody>
+  </table>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function loadSuppliers() {
+  $.getJSON("/api/suppliers", function (suppliers) {
+    const $select = $("#supplier-select").empty().append('<option value="">-- Select supplier --</option>');
+    suppliers.forEach((s) => $select.append($("<option>").val(s.id).text(s.name)));
+  });
+}
+
+function loadBills() {
+  $.getJSON("/api/bills", function (bills) {
+    fillTable($("#bill-rows"), bills, (b) => `
+      <tr>
+        <td>${b.bill_no}</td>
+        <td>${esc(b.supplier_name)}</td>
+        <td>${esc(b.supplier_ref)}</td>
+        <td>${b.bill_date}</td>
+        <td>${b.due_date}</td>
+        <td>${esc(b.description)}</td>
+        <td class="num">${money(b.amount)}</td>
+        <td class="num">${money(b.paid)}</td>
+        <td class="num">${money(b.balance)}</td>
+        <td>${statusBadge(b.status)}</td>
+        <td class="no-print">${b.balance > 0 ? `<a class="btn btn-small" href="/payments-made?bill=${b.id}">Pay</a>` : ""}</td>
+      </tr>`, "No bills yet.");
+  });
+}
+
+function resetDates() {
+  $("#bill-date").val(today());
+  $("#due-date").val(addDays(new Date(), 30));
+}
+
+$("#bill-date").on("change", function () {
+  if (this.value) $("#due-date").val(addDays(this.value + "T00:00", 30));
+});
+
+setupForm($("#bill-form"), "/api/bills", function (bill, $msg) {
+  showMessage($msg, `Bill ${bill.bill_no} created for ${bill.supplier_name}.`, "success");
+  $("#bill-form")[0].reset();
+  resetDates();
+  loadBills();
+});
+
+resetDates();
+loadSuppliers();
+loadBills();
+</script>
+{% endblock %}

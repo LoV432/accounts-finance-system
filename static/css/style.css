@@ -1,0 +1,137 @@
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  display: flex;
+  min-height: 100vh;
+  font-family: "Segoe UI", Arial, sans-serif;
+  font-size: 14px;
+  color: #1f2937;
+  background: #f3f4f6;
+}
+
+/* ---------- Sidebar ---------- */
+.sidebar {
+  width: 230px;
+  flex-shrink: 0;
+  background: #1e3a5f;
+  color: #fff;
+  padding: 20px 0;
+}
+.brand {
+  padding: 0 20px 20px;
+  font-size: 17px;
+  font-weight: 600;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+}
+.brand small { display: block; font-size: 12px; font-weight: 400; opacity: 0.7; }
+.sidebar h4 {
+  margin: 20px 20px 6px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  opacity: 0.6;
+}
+.sidebar a {
+  display: block;
+  padding: 8px 20px;
+  color: #dbe4ee;
+  text-decoration: none;
+}
+.sidebar a:hover { background: rgba(255, 255, 255, 0.08); }
+.sidebar a.active { background: #2f5d8a; color: #fff; border-left: 3px solid #7cc4ff; }
+
+/* ---------- Main area ---------- */
+main { flex: 1; padding: 24px 32px; overflow-x: auto; }
+h1 { margin: 0 0 20px; font-size: 22px; }
+h2 { margin: 0 0 14px; font-size: 16px; }
+
+.card {
+  background: #fff;
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+/* ---------- Forms ---------- */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 14px;
+}
+.form-grid .wide { grid-column: 1 / -1; }
+label { display: block; font-weight: 600; margin-bottom: 4px; font-size: 13px; }
+input, select {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 5px;
+  font: inherit;
+}
+input:focus, select:focus { outline: 2px solid #7cc4ff; border-color: #2f5d8a; }
+.form-actions { margin-top: 16px; }
+
+button, .btn {
+  display: inline-block;
+  padding: 8px 18px;
+  border: none;
+  border-radius: 5px;
+  background: #2f5d8a;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+  text-decoration: none;
+}
+button:hover, .btn:hover { background: #1e3a5f; }
+button:disabled { opacity: 0.6; cursor: wait; }
+.btn-small { padding: 4px 10px; font-size: 12px; }
+.btn-light { background: #e5e7eb; color: #1f2937; }
+.btn-light:hover, .btn-light.active { background: #2f5d8a; color: #fff; }
+
+.message { display: none; padding: 10px 12px; border-radius: 5px; margin-bottom: 14px; }
+.message.success { background: #dcfce7; color: #166534; }
+.message.error { background: #fee2e2; color: #991b1b; }
+
+.hint { color: #6b7280; font-size: 12px; margin-top: 4px; }
+
+/* ---------- Tables ---------- */
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 9px 10px; text-align: left; border-bottom: 1px solid #e5e7eb; }
+th { background: #f9fafb; font-size: 12px; text-transform: uppercase; color: #6b7280; }
+td.num, th.num { text-align: right; white-space: nowrap; }
+tfoot td { font-weight: 700; background: #f9fafb; }
+td.empty { text-align: center; color: #9ca3af; padding: 24px; }
+.text-red { color: #b91c1c; }
+
+.badge { padding: 3px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.badge.paid { background: #dcfce7; color: #166534; }
+.badge.unpaid { background: #e0e7ff; color: #3730a3; }
+.badge.partially-paid { background: #fef3c7; color: #92400e; }
+.badge.overdue { background: #fee2e2; color: #991b1b; }
+
+.toolbar { display: flex; gap: 8px; align-items: center; margin-bottom: 14px; }
+.toolbar .spacer { flex: 1; }
+.toolbar h2 { margin: 0; }
+
+/* ---------- Dashboard ---------- */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 20px; }
+.stat { background: #fff; border-radius: 8px; padding: 18px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); border-top: 4px solid #2f5d8a; }
+.stat.red { border-top-color: #dc2626; }
+.stat.green { border-top-color: #16a34a; }
+.stat .label { color: #6b7280; font-size: 12px; text-transform: uppercase; }
+.stat .value { font-size: 22px; font-weight: 700; margin: 6px 0 2px; }
+.stat .sub { color: #6b7280; font-size: 12px; }
+.two-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+@media (max-width: 1000px) { .two-columns { grid-template-columns: 1fr; } }
+
+.print-only { display: none; }
+
+/* ---------- Printing reports ---------- */
+@media print {
+  body { background: #fff; display: block; }
+  .sidebar, .no-print { display: none !important; }
+  .print-only { display: block; }
+  main { padding: 0; }
+  .card { box-shadow: none; padding: 0; }
+}

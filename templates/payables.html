@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Pending Payables{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="toolbar no-print">
+    <button class="btn-light filter active" data-status="open">All Pending</button>
+    <button class="btn-light filter" data-status="overdue">Overdue Only</button>
+    <span class="spacer"></span>
+    <button class="btn-light" onclick="exportTableToCsv('#report-table', 'pending-payables')">Export CSV</button>
+    <button class="btn-light" onclick="window.print()">Print / PDF</button>
+  </div>
+  <table id="report-table">
+    <thead><tr>
+      <th>Bill #</th><th>Supplier</th><th>Bill Date</th><th>Due Date</th>
+      <th class="num">Days Overdue</th><th class="num">Amount</th><th class="num">Balance Due</th>
+      <th>Status</th><th class="no-print"></th>
+    </tr></thead>
+    <tbody id="rows"></tbody>
+    <tfoot><tr>
+      <td colspan="6">Total (<span id="count">0</span> bills)</td>
+      <td class="num" id="total"></td><td></td><td class="no-print"></td>
+    </tr></tfoot>
+  </table>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function load(status) {
+  $.getJSON("/api/bills?status=" + status, function (bills) {
+    // Oldest due date first: the most urgent ones are at the top.
+    bills.sort((a, b) => a.due_date.localeCompare(b.due_date));
+    fillTable($("#rows"), bills, (b) => `
+      <tr>
+        <td>${b.bill_no}</td>
+        <td>${esc(b.supplier_name)}</td>
+        <td>${b.bill_date}</td>
+        <td>${b.due_date}</td>
+        <td class="num ${b.days_overdue ? "text-red" : ""}">${b.days_overdue || "-"}</td>
+        <td class="num">${money(b.amount)}</td>
+        <td class="num">${money(b.balance)}</td>
+        <td>${statusBadge(b.status)}</td>
+        <td class="no-print"><a class="btn btn-small" href="/payments-made?bill=${b.id}">Pay</a></td>
+      </tr>`, "Nothing pending. All bills are paid.");
+    $("#count").text(bills.length);
+    $("#total").text(money(bills.reduce((sum, b) => sum + b.balance, 0)));
+  });
+}
+
+$(".filter").on("click", function () {
+  $(".filter").removeClass("active");
+  $(this).addClass("active");
+  load($(this).data("status"));
+});
+
+load("open");
+</script>
+{% endblock %}

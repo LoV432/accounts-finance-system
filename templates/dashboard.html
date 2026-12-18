@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="stats">
+  <div class="stat">
+    <div class="label">Receivable (customers owe us)</div>
+    <div class="value" id="ar-outstanding">-</div>
+    <div class="sub"><span id="ar-open">0</span> open invoices</div>
+  </div>
+  <div class="stat red">
+    <div class="label">Overdue Receivables</div>
+    <div class="value" id="ar-overdue">-</div>
+    <div class="sub"><span id="ar-overdue-count">0</span> invoices past due</div>
+  </div>
+  <div class="stat">
+    <div class="label">Payable (we owe suppliers)</div>
+    <div class="value" id="ap-outstanding">-</div>
+    <div class="sub"><span id="ap-open">0</span> open bills</div>
+  </div>
+  <div class="stat red">
+    <div class="label">Overdue Payables</div>
+    <div class="value" id="ap-overdue">-</div>
+    <div class="sub"><span id="ap-overdue-count">0</span> bills past due</div>
+  </div>
+  <div class="stat green">
+    <div class="label">Net Position</div>
+    <div class="value" id="net">-</div>
+    <div class="sub">Receivable minus payable</div>
+  </div>
+</div>
+
+<div class="two-columns">
+  <div class="card">
+    <h2>Most Overdue Invoices</h2>
+    <table>
+      <thead><tr><th>Invoice #</th><th>Customer</th><th class="num">Days Late</th><th class="num">Balance</th></tr></thead>
+      <tbody id="overdue-invoices"></tbody>
+    </table>
+    <p><a href="/receivables">View all pending receivables &rarr;</a></p>
+  </div>
+  <div class="card">
+    <h2>Most Overdue Bills</h2>
+    <table>
+      <thead><tr><th>Bill #</th><th>Supplier</th><th class="num">Days Late</th><th class="num">Balance</th></tr></thead>
+      <tbody id="overdue-bills"></tbody>
+    </table>
+    <p><a href="/payables">View all pending payables &rarr;</a></p>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+$.getJSON("/api/dashboard", function (d) {
+  $("#ar-outstanding").text(money(d.receivable.outstanding));
+  $("#ar-open").text(d.receivable.open_count);
+  $("#ar-overdue").text(money(d.receivable.overdue));
+  $("#ar-overdue-count").text(d.receivable.overdue_count);
+
+  $("#ap-outstanding").text(money(d.payable.outstanding));
+  $("#ap-open").text(d.payable.open_count);
+  $("#ap-overdue").text(money(d.payable.overdue));
+  $("#ap-overdue-count").text(d.payable.overdue_count);
+
+  $("#net").text(money(d.net_position));
+
+  fillTable($("#overdue-invoices"), d.overdue_invoices, (i) => `
+    <tr>
+      <td>${i.invoice_no}</td>
+      <td>${esc(i.customer_name)}</td>
+      <td class="num text-red">${i.days_overdue}</td>
+      <td class="num">${money(i.balance)}</td>
+    </tr>`, "No overdue invoices.");
+
+  fillTable($("#overdue-bills"), d.overdue_bills, (b) => `
+    <tr>
+      <td>${b.bill_no}</td>
+      <td>${esc(b.supplier_name)}</td>
+      <td class="num text-red">${b.days_overdue}</td>
+      <td class="num">${money(b.balance)}</td>
+    </tr>`, "No overdue bills.");
+});
+</script>
+{% endblock %}

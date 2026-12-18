@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Customers{% endblock %}
+
+{% block content %}
+<div class="card">
+  <h2>Add Customer</h2>
+  <form id="customer-form">
+    <div class="message"></div>
+    <div class="form-grid">
+      <div><label>Name *</label><input name="name" maxlength="100" required></div>
+      <div><label>Phone</label><input name="phone" maxlength="20"></div>
+      <div><label>Email</label><input name="email" type="email" maxlength="100"></div>
+      <div><label>Address</label><input name="address" maxlength="200"></div>
+    </div>
+    <div class="form-actions"><button type="submit">Save Customer</button></div>
+  </form>
+</div>
+
+<div class="card">
+  <div class="toolbar">
+    <h2>All Customers</h2>
+    <span class="spacer"></span>
+    <button class="btn-light" onclick="exportTableToCsv('#customer-table', 'customers')">Export CSV</button>
+  </div>
+  <table id="customer-table">
+    <thead><tr><th>#</th><th>Name</th><th>Phone</th><th>Email</th><th>Address</th></tr></thead>
+    <tbody id="customer-rows"></tbody>
+  </table>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function loadCustomers() {
+  $.getJSON("/api/customers", function (customers) {
+    fillTable($("#customer-rows"), customers, (c) => `
+      <tr>
+        <td>${c.id}</td>
+        <td>${esc(c.name)}</td>
+        <td>${esc(c.phone)}</td>
+        <td>${esc(c.email)}</td>
+        <td>${esc(c.address)}</td>
+      </tr>`, "No customers yet.");
+  });
+}
+
+setupForm($("#customer-form"), "/api/customers", function (customer, $msg) {
+  showMessage($msg, `Customer "${customer.name}" saved.`, "success");
+  $("#customer-form")[0].reset();
+  loadCustomers();
+});
+
+loadCustomers();
+</script>
+{% endblock %}

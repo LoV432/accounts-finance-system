@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} | Accounts &amp; Finance</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+{% macro link(path, label) -%}
+  <a href="{{ path }}" class="{{ 'active' if request.path == path }}">{{ label }}</a>
+{%- endmacro %}
+
+<aside class="sidebar">
+  <div class="brand">
+    Accounts &amp; Finance
+    <small>Management System</small>
+  </div>
+  <nav>
+    {{ link('/', 'Dashboard') }}
+
+    <h4>Accounts Receivable</h4>
+    {{ link('/customers', 'Customers') }}
+    {{ link('/invoices', 'Customer Invoices') }}
+    {{ link('/payments-received', 'Payments Received') }}
+    {{ link('/receivables', 'Pending / Overdue') }}
+    {{ link('/reports/customer-balances', 'Customer Balances') }}
+
+    <h4>Accounts Payable</h4>
+    {{ link('/suppliers', 'Suppliers') }}
+    {{ link('/bills', 'Supplier Bills') }}
+    {{ link('/payments-made', 'Payments Made') }}
+    {{ link('/payables', 'Pending Payables') }}
+    {{ link('/reports/supplier-balances', 'Supplier Balances') }}
+  </nav>
+</aside>
+
+<main>
+  <h1>{{ self.title() }}</h1>
+  {% block content %}{% endblock %}
+</main>
+
+<script src="{{ url_for('static', filename='js/jquery-3.7.1.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>
