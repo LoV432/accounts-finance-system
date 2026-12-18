@@ -1,4 +1,12 @@
 <!doctype html>
+{#
+  Base layout shared by every page (Jinja template inheritance).
+  Each page starts with {% extends "base.html" %} and fills in the blocks:
+    title   - page title (shown in the browser tab and as the <h1>)
+    content - the page's forms and tables
+    scripts - the page's own jQuery code
+  Jinja comments like this one are removed before the page is sent.
+#}
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -7,6 +15,8 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
+{# A macro is a reusable piece of HTML, like a function. This one makes a
+   sidebar link and highlights it when it is the page currently open. #}
 {% macro link(path, label) -%}
   <a href="{{ path }}" class="{{ 'active' if request.path == path }}">{{ label }}</a>
 {%- endmacro %}
@@ -40,6 +50,8 @@
   {% block content %}{% endblock %}
 </main>
 
+{# Order matters: jQuery first, then our helpers (which use jQuery), then the page's code.
+   jQuery is stored in the project, so the app works without internet. #}
 <script src="{{ url_for('static', filename='js/jquery-3.7.1.min.js') }}"></script>
 <script src="{{ url_for('static', filename='js/app.js') }}"></script>
 {% block scripts %}{% endblock %}

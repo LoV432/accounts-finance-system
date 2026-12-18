@@ -31,6 +31,8 @@
 
 {% block scripts %}
 <script>
+// Load the customer list and save new customers (same pattern as invoices.html).
+
 function loadCustomers() {
   $.getJSON("/api/customers", function (customers) {
     fillTable($("#customer-rows"), customers, (c) => `

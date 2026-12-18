@@ -4,6 +4,8 @@ A web app for tracking money a company is owed (**Accounts Receivable**) and mon
 
 **Tech stack:** Python (Flask) backend · jQuery frontend · PostgreSQL database through SQLAlchemy, so it can be switched to Oracle later.
 
+**Full documentation** (architecture, database design, screenshots, test cases, viva Q&A): [docs/PROJECT_DOCUMENTATION.md](docs/PROJECT_DOCUMENTATION.md). A Word version is in `docs/PROJECT_DOCUMENTATION.docx`.
+
 ## Features
 
 | Module | Feature | Page |

@@ -31,6 +31,8 @@
 
 {% block scripts %}
 <script>
+// Load the supplier list and save new suppliers (same pattern as invoices.html).
+
 function loadSuppliers() {
   $.getJSON("/api/suppliers", function (suppliers) {
     fillTable($("#supplier-rows"), suppliers, (s) => `

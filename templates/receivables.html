@@ -27,6 +27,9 @@
 
 {% block scripts %}
 <script>
+// Pending / overdue invoices. The two filter buttons reload the table with
+// ?status=open (everything not fully paid) or ?status=overdue (past due date).
+
 function load(status) {
   $.getJSON("/api/invoices?status=" + status, function (invoices) {
     // Oldest due date first: the most urgent ones are at the top.

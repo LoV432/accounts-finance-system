@@ -38,6 +38,13 @@
 
 {% block scripts %}
 <script>
+// How this page works:
+//   1. on load: fill the customer dropdown and the invoices table from the API
+//   2. on submit: setupForm() sends the form to POST /api/invoices
+//   3. on success: show a green message, clear the form, reload the table
+// The same pattern is used on every page.
+
+// Fill the "Customer" dropdown from GET /api/customers.
 function loadCustomers() {
   $.getJSON("/api/customers", function (customers) {
     const $select = $("#customer-select").empty().append('<option value="">-- Select customer --</option>');
@@ -45,6 +52,9 @@ function loadCustomers() {
   });
 }
 
+// Fill the table. Each invoice becomes one <tr> built with a template string:
+// ${...} inserts a value, esc() protects against HTML in user-typed text.
+// The "Receive" button only appears while the invoice still has a balance.
 function loadInvoices() {
   $.getJSON("/api/invoices", function (invoices) {
     fillTable($("#invoice-rows"), invoices, (i) => `
@@ -80,6 +90,7 @@ setupForm($("#invoice-form"), "/api/invoices", function (invoice, $msg) {
   loadInvoices();
 });
 
+// Runs once when the page opens:
 resetDates();
 loadCustomers();
 loadInvoices();

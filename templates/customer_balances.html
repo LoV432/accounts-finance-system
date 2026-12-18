@@ -28,6 +28,9 @@
 
 {% block scripts %}
 <script>
+// Customer balance report. All totals are calculated by the server
+// (GET /api/reports/customer-balances); this code only displays them.
+
 $(".report-date").text(today());
 
 $.getJSON("/api/reports/customer-balances", function (report) {

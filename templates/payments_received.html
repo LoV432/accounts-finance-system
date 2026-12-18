@@ -44,7 +44,11 @@
 
 {% block scripts %}
 <script>
-let openInvoices = [];
+// Record money received against an invoice.
+// The dropdown only lists open invoices (GET /api/invoices?status=open).
+// The server re-checks the amount, so overpaying is blocked even if this page is bypassed.
+
+let openInvoices = [];  // kept so we can look up the balance when one is selected
 
 function loadOpenInvoices(selectId) {
   $.getJSON("/api/invoices?status=open", function (invoices) {

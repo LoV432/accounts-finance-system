@@ -8,7 +8,7 @@
     <div class="value" id="ar-outstanding">-</div>
     <div class="sub"><span id="ar-open">0</span> open invoices</div>
   </div>
-  <div class="stat red">
+  <div class="stat">
     <div class="label">Overdue Receivables</div>
     <div class="value" id="ar-overdue">-</div>
     <div class="sub"><span id="ar-overdue-count">0</span> invoices past due</div>
@@ -18,12 +18,12 @@
     <div class="value" id="ap-outstanding">-</div>
     <div class="sub"><span id="ap-open">0</span> open bills</div>
   </div>
-  <div class="stat red">
+  <div class="stat">
     <div class="label">Overdue Payables</div>
     <div class="value" id="ap-overdue">-</div>
     <div class="sub"><span id="ap-overdue-count">0</span> bills past due</div>
   </div>
-  <div class="stat green">
+  <div class="stat">
     <div class="label">Net Position</div>
     <div class="value" id="net">-</div>
     <div class="sub">Receivable minus payable</div>
@@ -52,6 +52,8 @@
 
 {% block scripts %}
 <script>
+// Dashboard: one API call (GET /api/dashboard) returns every figure on this page.
+
 $.getJSON("/api/dashboard", function (d) {
   $("#ar-outstanding").text(money(d.receivable.outstanding));
   $("#ar-open").text(d.receivable.open_count);

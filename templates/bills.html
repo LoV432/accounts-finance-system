@@ -42,6 +42,8 @@
 
 {% block scripts %}
 <script>
+// Create supplier bills and list them. Mirror of invoices.html (see the comments there).
+
 function loadSuppliers() {
   $.getJSON("/api/suppliers", function (suppliers) {
     const $select = $("#supplier-select").empty().append('<option value="">-- Select supplier --</option>');

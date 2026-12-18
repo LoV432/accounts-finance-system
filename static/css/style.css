@@ -116,9 +116,7 @@ td.empty { text-align: center; color: #9ca3af; padding: 24px; }
 
 /* ---------- Dashboard ---------- */
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 20px; }
-.stat { background: #fff; border-radius: 8px; padding: 18px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); border-top: 4px solid #2f5d8a; }
-.stat.red { border-top-color: #dc2626; }
-.stat.green { border-top-color: #16a34a; }
+.stat { background: #fff; border-radius: 8px; padding: 18px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); }
 .stat .label { color: #6b7280; font-size: 12px; text-transform: uppercase; }
 .stat .value { font-size: 22px; font-weight: 700; margin: 6px 0 2px; }
 .stat .sub { color: #6b7280; font-size: 12px; }

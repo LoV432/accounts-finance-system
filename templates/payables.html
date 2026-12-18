@@ -27,6 +27,8 @@
 
 {% block scripts %}
 <script>
+// Pending / overdue bills. Mirror of receivables.html.
+
 function load(status) {
   $.getJSON("/api/bills?status=" + status, function (bills) {
     // Oldest due date first: the most urgent ones are at the top.

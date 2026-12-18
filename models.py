@@ -17,8 +17,18 @@ from decimal import Decimal
 
 from flask_sqlalchemy import SQLAlchemy
 
+# The SQLAlchemy object. app.py connects it to the Flask app with db.init_app().
 db = SQLAlchemy()
-ZERO = Decimal("0.00")
+ZERO = Decimal("0.00")  # starting value for sums, so totals stay Decimal
+
+# How a model works:
+#   * each class = one table, each db.Column = one column
+#   * db.ForeignKey("customers.id") = the column must hold an existing customer id
+#   * db.relationship(...) is not a column; it lets Python code follow the link,
+#     e.g. invoice.customer.name or customer.invoices
+#   * back_populates links the two sides (Customer.invoices <-> Invoice.customer)
+#   * lazy="selectin" loads related rows in one extra query instead of one
+#     query per row (avoids the "N+1 queries" problem)
 
 
 def money(value):
@@ -31,6 +41,10 @@ class OpenBalanceMixin:
 
     These values are calculated from the payments, not stored, so they can
     never get out of sync with the payment records.
+
+    A "mixin" is a class whose methods are shared by other classes:
+    Invoice and Bill both inherit these, so the rules are written once.
+    @property means it is used like a field: invoice.balance (no brackets).
     """
 
     @property
@@ -51,6 +65,7 @@ class OpenBalanceMixin:
 
     @property
     def status(self):
+        # Checked in this order, so a late part-payment shows as "Overdue".
         if self.balance <= 0:
             return "Paid"
         if self.is_overdue:
@@ -74,11 +89,14 @@ class Customer(db.Model):
     invoices = db.relationship("Invoice", back_populates="customer", lazy="selectin")
 
     def to_dict(self):
+        """Convert to a dictionary so Flask can send it as JSON."""
         return {"id": self.id, "name": self.name, "phone": self.phone,
                 "email": self.email, "address": self.address}
 
 
 class Invoice(OpenBalanceMixin, db.Model):
+    """An invoice sent to a customer (money the customer owes us).
+    Inherits paid_amount / balance / status from OpenBalanceMixin."""
     __tablename__ = "invoices"
 
     id = db.Column(db.Integer, db.Identity(), primary_key=True)
@@ -93,6 +111,8 @@ class Invoice(OpenBalanceMixin, db.Model):
 
     @property
     def invoice_no(self):
+        # id 7 -> "INV-0007". Built from the id, so it is always unique
+        # and needs no extra column.
         return f"INV-{self.id:04d}"
 
     def to_dict(self):
@@ -102,6 +122,7 @@ class Invoice(OpenBalanceMixin, db.Model):
             "invoice_date": self.invoice_date.isoformat(),
             "due_date": self.due_date.isoformat(),
             "description": self.description,
+            # calculated values are included so the page doesn't need to work them out
             "amount": money(self.amount), "paid": money(self.paid_amount),
             "balance": money(self.balance), "status": self.status,
             "days_overdue": self.days_overdue,
@@ -109,6 +130,8 @@ class Invoice(OpenBalanceMixin, db.Model):
 
 
 class PaymentReceived(db.Model):
+    """Money received from a customer against one invoice.
+    An invoice can have many payments (paid in instalments)."""
     __tablename__ = "payments_received"
 
     id = db.Column(db.Integer, db.Identity(), primary_key=True)
@@ -154,6 +177,7 @@ class Supplier(db.Model):
 
 
 class Bill(OpenBalanceMixin, db.Model):
+    """A bill received from a supplier (money we owe). Same idea as Invoice."""
     __tablename__ = "bills"
 
     id = db.Column(db.Integer, db.Identity(), primary_key=True)
@@ -186,6 +210,7 @@ class Bill(OpenBalanceMixin, db.Model):
 
 
 class PaymentMade(db.Model):
+    """Money paid to a supplier against one bill."""
     __tablename__ = "payments_made"
 
     id = db.Column(db.Integer, db.Identity(), primary_key=True)

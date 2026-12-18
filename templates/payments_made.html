@@ -44,7 +44,9 @@
 
 {% block scripts %}
 <script>
-let openBills = [];
+// Record money paid against a supplier bill. Mirror of payments_received.html.
+
+let openBills = [];  // kept so we can look up the balance when one is selected
 
 function loadOpenBills(selectId) {
   $.getJSON("/api/bills?status=open", function (bills) {

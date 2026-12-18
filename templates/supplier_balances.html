@@ -28,6 +28,8 @@
 
 {% block scripts %}
 <script>
+// Supplier balance report. Mirror of customer_balances.html.
+
 $(".report-date").text(today());
 
 $.getJSON("/api/reports/supplier-balances", function (report) {
