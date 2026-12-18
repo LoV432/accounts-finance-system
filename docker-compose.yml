@@ -1,4 +1,4 @@
-# Runs the whole system: the Flask app + a PostgreSQL database.
+# Runs the whole system: the Flask app + a PostgreSQL database + pgAdmin.
 #
 #   docker compose up -d --build           start everything
 #   docker compose exec app python seed.py load sample data (deletes existing data)
@@ -6,9 +6,9 @@
 #   docker compose down                    stop (data is kept)
 #   docker compose down -v                 stop and DELETE all data
 #
-# Then open http://localhost:5000
+# Then open http://localhost:5000 (app) and http://localhost:5050 (pgAdmin)
 # Ports can be changed if they are already in use, e.g.:
-#   APP_PORT=8080 DB_PORT=5433 docker compose up -d
+#   APP_PORT=8080 DB_PORT=5433 PGADMIN_PORT=8081 docker compose up -d
 services:
   db:
     image: postgres:16-alpine
@@ -40,5 +40,26 @@ services:
         condition: service_healthy  # wait until Postgres accepts connections
     restart: unless-stopped
 
+  # Web-based database admin tool: browse tables, run SQL, see the schema.
+  # Open http://localhost:5050 -> Servers -> Finance DB (password: finance).
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@finance.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+      # "Desktop mode": no pgAdmin login screen. Safe because the port below
+      # only accepts connections from this computer (127.0.0.1).
+      PGADMIN_CONFIG_SERVER_MODE: "False"
+      PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED: "False"
+    ports:
+      - "127.0.0.1:${PGADMIN_PORT:-5050}:80"
+    volumes:
+      - ./pgadmin/servers.json:/pgadmin4/servers.json:ro  # pre-registers the database
+      - pgadmin-data:/var/lib/pgadmin                     # keeps saved settings/passwords
+    depends_on:
+      - db
+    restart: unless-stopped
+
 volumes:
   pgdata:
+  pgadmin-data:
