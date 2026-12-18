@@ -1,16 +1,44 @@
-# Optional: run PostgreSQL in Docker instead of installing it.
-#   docker compose up -d
+# Runs the whole system: the Flask app + a PostgreSQL database.
+#
+#   docker compose up -d --build           start everything
+#   docker compose exec app python seed.py load sample data (deletes existing data)
+#   docker compose logs -f app             see the app's log
+#   docker compose down                    stop (data is kept)
+#   docker compose down -v                 stop and DELETE all data
+#
+# Then open http://localhost:5000
+# Ports can be changed if they are already in use, e.g.:
+#   APP_PORT=8080 DB_PORT=5433 docker compose up -d
 services:
-  postgres:
+  db:
     image: postgres:16-alpine
     environment:
       POSTGRES_USER: finance
       POSTGRES_PASSWORD: finance
       POSTGRES_DB: finance
     ports:
-      - "5432:5432"
+      # Lets pgAdmin / psql on your PC connect to the database (optional).
+      - "${DB_PORT:-5432}:5432"
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      - pgdata:/var/lib/postgresql/data  # keeps data when containers are recreated
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U finance -d finance"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  app:
+    build: .
+    environment:
+      # "db" is the database service above; Docker resolves the name.
+      DATABASE_URL: postgresql+psycopg://finance:finance@db:5432/finance
+    ports:
+      - "${APP_PORT:-5000}:5000"
+    depends_on:
+      db:
+        condition: service_healthy  # wait until Postgres accepts connections
+    restart: unless-stopped
 
 volumes:
   pgdata:

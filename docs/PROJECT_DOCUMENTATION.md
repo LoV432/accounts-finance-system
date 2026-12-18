@@ -108,7 +108,8 @@ accounts-finance-system/
 |-- config.py           Database connection setting (DATABASE_URL)
 |-- seed.py             Deletes all data and loads sample data for demo/testing
 |-- requirements.txt    Python packages needed
-|-- docker-compose.yml  Optional: runs PostgreSQL in Docker
+|-- Dockerfile          Builds the app image (Python + gunicorn web server)
+|-- docker-compose.yml  Runs the app + PostgreSQL together in Docker
 |-- templates/          HTML pages (Jinja2)
 |   |-- base.html             shared layout: sidebar menu, loads jQuery
 |   |-- dashboard.html        summary figures
@@ -443,6 +444,25 @@ Error response `400 Bad Request`:
 
 # 10. Installation and Running
 
+## 10.1 With Docker (easiest)
+
+Only Docker Desktop is needed. Python and PostgreSQL run inside containers:
+
+```
+docker compose up -d --build              (start the app and the database)
+docker compose exec app python seed.py    (optional: load sample data - deletes existing data!)
+```
+
+Open `http://localhost:5000`. `docker compose down` stops everything and keeps the data. `docker compose down -v` also deletes the data.
+
+How it works:
+
+- `Dockerfile` builds an image with Python, the required packages and the project code. Inside it, the app runs with **gunicorn**, a production web server, instead of Flask's development server.
+- `docker-compose.yml` starts two containers: `db` (PostgreSQL) and `app`. The app waits until the database is ready, then connects to it using the hostname `db`.
+- The database files are kept in a Docker volume (`pgdata`), so the data survives restarts.
+
+## 10.2 Without Docker
+
 **Requirements:** Python 3.10 or newer, and PostgreSQL.
 
 1. Install Python from python.org. Tick **"Add Python to PATH"**.
@@ -467,7 +487,7 @@ The tables are created automatically when the app starts. No SQL script needs to
 **Using a different database user or password:** set the `DATABASE_URL` environment variable, for example
 `set DATABASE_URL=postgresql+psycopg://USER:PASSWORD@localhost:5432/finance`
 
-## 10.1 Switching to Oracle
+## 10.3 Switching to Oracle
 
 All database access goes through SQLAlchemy, and the models follow rules that work on both databases:
 

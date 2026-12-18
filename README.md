@@ -43,6 +43,8 @@ seed.py           Loads sample data for testing / demo
 templates/        HTML pages (Jinja templates, one per screen)
 static/js/app.js  Shared jQuery helpers (AJAX, formatting, tables)
 static/css/       Styles
+Dockerfile        Builds the app image (Python + gunicorn)
+docker-compose.yml Runs the app + PostgreSQL together
 ```
 
 How a page works: the browser loads an HTML page, then jQuery calls the `/api/...` endpoints to fetch or save data as JSON and updates the table without reloading the page.
@@ -65,7 +67,29 @@ suppliers 1──* bills    1──* payments_made
 Paid amount, balance and status are **not stored**. They are calculated from the payment rows, so they can never disagree with the payments.
 Document numbers (INV-0001, BILL-0001, RCV-0001, PAY-0001) are generated from the id.
 
-## Setup (Windows)
+## Run with Docker (easiest)
+
+Needs only [Docker Desktop](https://www.docker.com/products/docker-desktop/). Python and PostgreSQL run inside containers.
+
+```
+docker compose up -d --build              # start the app + database
+docker compose exec app python seed.py    # optional: load sample data (deletes existing data)
+```
+
+Open http://localhost:5000
+
+| Command | What it does |
+|---|---|
+| `docker compose logs -f app` | Show the app's log |
+| `docker compose down` | Stop everything (data is kept) |
+| `docker compose down -v` | Stop and **delete all data** |
+| `docker compose up -d --build` | Restart after changing the code |
+
+If port 5000 or 5432 is already in use: `APP_PORT=8080 DB_PORT=5433 docker compose up -d` (PowerShell: `$env:APP_PORT=8080; $env:DB_PORT=5433; docker compose up -d`).
+
+In Docker the app runs with **gunicorn** (a production web server) instead of Flask's development server.
+
+## Setup without Docker (Windows)
 
 1. Install **Python 3.10+** from python.org. Tick "Add Python to PATH".
 2. Install **PostgreSQL** from postgresql.org. It comes with pgAdmin. Remember the password you set for the `postgres` user.
@@ -86,7 +110,7 @@ Document numbers (INV-0001, BILL-0001, RCV-0001, PAY-0001) are generated from th
 
 `python seed.py` **deletes all data** and loads sample customers, suppliers, invoices and bills. Run it again any time to reset the demo.
 
-**Docker alternative to steps 2–3:** `docker compose up -d`
+**Docker for the database only** (instead of steps 2–3): `docker compose up -d db`
 
 **Different username, password or port?** Set `DATABASE_URL` before running:
 ```
